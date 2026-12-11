@@ -1,0 +1,24 @@
+{
+  "snapshot": "project.sql",
+  "indexes": {
+    "По проекту": {"schema": "demo", "table": "tasks", "columns": ["project_id"]},
+    "По проекту и времени": {"schema": "demo", "table": "tasks", "columns": ["project_id", "created_at"]}
+  },
+  "index_sets": [["По проекту"], ["По проекту и времени"]],
+  "statements": {
+    "select_recent": "SELECT t.id, p.name FROM demo.tasks t JOIN demo.projects p ON p.id = t.project_id WHERE p.id = 55 ORDER BY t.created_at DESC LIMIT 20",
+    "select_open": "SELECT count(*) FROM demo.tasks WHERE project_id = 55 AND state = 'open'",
+    "insert_new": "INSERT INTO demo.tasks SELECT id, 1 + id % 1000, TIMESTAMP '2025-01-01' + id * INTERVAL '1 minute', 'open' FROM generate_series(100001, 105000) AS series(id)",
+    "update_state": "UPDATE demo.tasks SET state = 'done' WHERE id BETWEEN 1 AND 10000"
+  },
+  "profiles": {
+    "Частое чтение": [
+      "select_recent", "select_open", "select_recent", "select_open",
+      "insert_new",
+      "select_recent", "select_open", "select_recent", "select_open",
+      "update_state",
+      "select_recent", "select_open", "select_recent", "select_open"
+    ],
+    "Частая запись": ["insert_new", "update_state", "select_recent"]
+  }
+}
